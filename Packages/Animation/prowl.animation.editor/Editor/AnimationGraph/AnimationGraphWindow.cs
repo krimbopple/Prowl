@@ -512,7 +512,8 @@ public class AnimationGraphWindow : GraphWindow<AnimationGraphWindow, GraphNodeR
         }
 
         AnimationNodeEditor editor = AnimationNodeEditor.For(type);
-        editor.DrawInspector(new NodeInspector<GraphNodeRecord, AnimationGraphEditing>(paper, node, editor, _view.Editing), node);
+        var inspector = new NodeInspector<GraphNodeRecord, AnimationGraphEditing>(paper, node, editor, _view.Editing);
+        editor.DrawInspector(inspector, node);
     }
 
     private void DrawProperty(Paper paper, Scribe.FontFile font, GraphNodeRecord record, NodeSetting property)

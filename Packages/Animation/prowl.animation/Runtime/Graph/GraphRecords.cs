@@ -121,6 +121,8 @@ public sealed class GraphNodeRecord
     /// <summary>Where the node sits in the editor. The compiler ignores it.</summary>
     public Float2 EditorPosition;
 
+    public float EditorWidth;
+
     public bool Collapsed;
 
     /// <summary>Wires a node into the next free pin and returns the entry, for configuring in place.</summary>

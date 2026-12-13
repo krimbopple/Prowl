@@ -220,7 +220,7 @@ public class NodeCard<TRecord, TEditing> where TRecord : class where TEditing : 
         Scribe.FontFile? font = EditorTheme.DefaultFont;
         if (font == null) return;
 
-        paper.Box(id).Width(LabelWidth).Height(UnitValue.Stretch()).IsNotInteractable()
+        paper.Box(id).Width(UnitValue.Auto).MaxWidth(UnitValue.Percentage(60)).Height(UnitValue.Stretch()).IsNotInteractable()
             .Text(text, font).TextColor(EditorTheme.Ink400).FontSize(EditorTheme.FontSizeSmall)
             .Alignment(TextAlignment.MiddleLeft).TextTruncate();
     }

@@ -135,6 +135,9 @@ public sealed class GraphNode
     public string Title = "";
     public Float2 Position;
     public float Width = 172f;
+
+    public Action<float>? OnResize;
+    public Action<float>? OnResizeEnd;
     public IOrigamiIcon? Icon;
     public Color? Accent;
     public List<GraphPort> Inputs = [];
@@ -1264,6 +1267,28 @@ public sealed class NodeGraphBuilder
                         if (node.Rows.Count > 0) DrawRows(node, ctx);
                         else node.Body!(ctx);
                     }
+            }
+
+            if (detail == Detail.Full && !node.Folded && !node.Pinned && node.OnResize != null)
+            {
+                const float GripSize = 12f;
+                ElementBuilder grip = _paper.Box("resize")
+                    .PositionType(PositionType.SelfDirected).AnchorRight(0).AnchorBottom(0)
+                    .Width(GripSize / zoom).Height(GripSize / zoom)
+                    .Cursor(PaperCursor.ResizeHorizontal).CursorDragging(PaperCursor.ResizeHorizontal)
+                    .StopDragPropagation();
+                grip.OnDragStart(_ => st.ResizeSize = new Float2(node.Width, 0f));
+                grip.OnDragging(e =>
+                {
+                    float step = _gridSpacing > 0f ? _gridSpacing : 1f;
+                    st.ResizeSize = new Float2(st.ResizeSize.X + e.Delta.X, 0f);
+                    float width = Math.Clamp(MathF.Round(st.ResizeSize.X / step) * step, 120f, 640f);
+                    if (MathF.Abs(width - node.Width) < 1e-3f) return;
+                    node.Width = width;
+                    node.OnResize?.Invoke(width);
+                });
+                grip.OnDragEnd(_ => node.OnResizeEnd?.Invoke(node.Width));
+                using (grip.Enter()) { }
             }
 
             // Paper has no per element opacity, so a faded card is the card with the canvas laid over it.
