@@ -18,6 +18,7 @@ public abstract class Game
     private PaperRenderer _paperRenderer;
     private Paper _paper;
     private int _frameCounter;
+    private readonly SplashScreen _splash = new();
 
     public Paper PaperInstance => _paper;
 
@@ -203,9 +204,12 @@ public abstract class Game
         UpdateInputActions();
 
         BeginUpdate();
-        SimulationStep();
+        if (!SplashActive) SimulationStep();
         EndUpdate();
     }
+
+    /// <summary>True while the startup splash is covering the window!</summary>
+    private bool SplashActive => !Application.IsEditor && !Application.IsHeadless && !_splash.Finished;
 
     private static void EndFrame()
     {
@@ -392,6 +396,8 @@ public abstract class Game
             foreach (Scene world in PresentedWorlds())
                 world.OnGui(paper);
         OnGui(paper);
+
+        if (SplashActive) _splash.Draw(paper);
 
         EndGui(paper);
     }
