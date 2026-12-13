@@ -20,6 +20,7 @@ namespace Prowl.Runtime;
 [MovedFrom("Prowl.Runtime")]
 [AddComponentMenu("Animation/Animator")]
 [ComponentIcon("")] // Film
+[ExecuteAlways]
 public class Animator : Component
 {
     /// <summary>The rig the clips play on. Usually the avatar the model was imported with.</summary>
@@ -56,6 +57,10 @@ public class Animator : Component
     [NonSerialized] private AnimationGraph? _boundGraph;
     [NonSerialized] private int _boundVersion;
     [NonSerialized] private int _seenEdits = -1;
+    [NonSerialized] private List<(Transform Bone, Transform3D Local)>? _bindPose;
+
+    /// <summary>Whether animators play in the editor while a scene is being edited</summary>
+    public static bool PreviewInEditor { get; set; } = true;
 
     // The graph version that failed to bind, so it is not retried until it changes.
     [NonSerialized] private AnimationGraph? _failedGraph;
@@ -112,6 +117,50 @@ public class Animator : Component
         _registeredIn = null;
         Rebind();
     }
+
+    // FOR CONFINEMENT: preview animations in the editor
+    // this should resolve our little issueee with the starting poses
+    public override void Update()
+    {
+        if (Application.IsPlaying || !Application.IsEditor) return;
+
+        if (!PreviewInEditor)
+        {
+            RestoreBindPose();
+            return;
+        }
+
+        if (!EnsureBound()) return;
+
+        RememberBindPose();
+        _animator!.Speed = Speed;
+        _animator.Update(Time.UnscaledDeltaTime);
+    }
+
+    private void RememberBindPose()
+    {
+        if (_bindPose != null) return;
+
+        _bindPose = [(Transform, LocalOf(Transform))];
+        foreach (GameObject child in GameObject.GetChildrenDeep())
+            _bindPose.Add((child.Transform, LocalOf(child.Transform)));
+    }
+
+    private void RestoreBindPose()
+    {
+        if (_bindPose == null) return;
+
+        foreach ((Transform bone, Transform3D local) in _bindPose)
+        {
+            if (bone == null) continue;
+            bone.LocalPosition = local.Position;
+            bone.LocalRotation = local.Rotation;
+            bone.LocalScale = local.Scale;
+        }
+        _bindPose = null;
+    }
+
+    private static Transform3D LocalOf(Transform t) => new(t.LocalPosition, t.LocalRotation, t.LocalScale);
 
     /// <summary>Binds the bones again. Call after the hierarchy under the animator changes.</summary>
     public void Rebind()
