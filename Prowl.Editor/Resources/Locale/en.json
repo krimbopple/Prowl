@@ -34,6 +34,7 @@
     "scene.gizmos.search": "Search gizmo types",
     "scene.gizmos.no_match": "No gizmo types match",
     "scene.post_processing": "Post Processing",
+    "scene.preview_animations": "Preview Animations",
     "scene.culling": "Culling",
     "scene.occlusion_culling": "Occlusion Culling",
     "scene.freeze_culling": "Freeze Culling",
