@@ -506,7 +506,7 @@ public sealed class AnimationGraphView : GraphView<GraphNodeRecord>
         var node = new GraphNode
         {
             Title = record.Title,
-            Width = 182f,
+            Width = record.EditorWidth > 0f ? record.EditorWidth : 182f,
             Accent = AnimationGraphDomain.CategoryColor(type?.Category),
             Icon = editor?.Icon ?? EditorIcons.Cube_I,
             Collapsible = true,
@@ -520,11 +520,15 @@ public sealed class AnimationGraphView : GraphView<GraphNodeRecord>
 
     protected override void DecorateNode(GraphNode node, GraphNodeRecord record)
     {
+        node.OnResize = width => record.EditorWidth = width;
+        node.OnResizeEnd = width => Editing.Edit("Resize Node", () => record.EditorWidth = width, false);
+
         if (AnimationNodeRegistry.Get(record.Type) is not { } type) return;
         AnimationNodeEditor editor = AnimationNodeEditor.For(type);
 
         var card = new NodeCard<GraphNodeRecord, AnimationGraphEditing>(node, record, editor, Editing);
         editor.BuildCard(card, record);
+        if (record.EditorWidth > 0f) card.Width = record.EditorWidth;
         if (node.HeaderOnly || ShowsCards && card.Apply()) return;
 
         string summary = editor.Summary(record);

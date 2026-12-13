@@ -26,7 +26,12 @@ public sealed class Blend1DNode : AnimationGraphNode
         if (samples.Count == 0) return ctx.Graph.AddReferencePose();
 
         var entries = new List<(int, float)>(samples.Count);
-        foreach (PinGroup sample in samples) entries.Add((ctx.Input(sample, _children), sample.Entry.Value));
+        foreach (PinGroup sample in samples)
+        {
+            int child = ctx.Input(sample, _children);
+            if (sample.Entry.Flag) child = ctx.Graph.AddMirror(child);
+            entries.Add((child, sample.Entry.Value));
+        }
         return ctx.Graph.AddBlend1D(ctx.Input(r, _parameter), entries, r.Get(_loop));
     }
 }
@@ -49,7 +54,12 @@ public sealed class Blend2DNode : AnimationGraphNode
         if (samples.Count == 0) return ctx.Graph.AddReferencePose();
 
         var points = new (int, Float2)[samples.Count];
-        for (int i = 0; i < samples.Count; i++) points[i] = (ctx.Input(samples[i], _children), samples[i].Entry.Position);
+        for (int i = 0; i < samples.Count; i++)
+        {
+            int child = ctx.Input(samples[i], _children);
+            if (samples[i].Entry.Flag) child = ctx.Graph.AddMirror(child);
+            points[i] = (child, samples[i].Entry.Position);
+        }
         return ctx.Graph.AddBlend2D(ctx.Input(r, _x), ctx.Input(r, _y), points, r.Get(_loop));
     }
 }

@@ -48,11 +48,17 @@ internal sealed class BlendSpaceNodeEditor : AnimationNodeEditor
         if (pin >= record.Inputs.Count) return;
 
         GraphInputRecord input = record.Inputs[pin];
-        if (TwoD)
-            Origami.Float2Field(paper, id, input.Position, v => editing.Edit("Move Blend Sample", () => input.Position = v, false)).Show();
-        else
-            Origami.NumericField<float>(paper, id, input.Value, v => editing.Edit("Set Blend Threshold", () => input.Value = v, false))
-                .Width(UnitValue.Stretch()).Height(Origami.Current.Metrics.RowHeight).Show();
+        using (paper.Row(id + "_row").Width(UnitValue.Stretch()).Height(Origami.Current.Metrics.RowHeight).Gap(4).Enter())
+        {
+            if (TwoD)
+                Origami.Float2Field(paper, id, input.Position, v => editing.Edit("Move Blend Sample", () => input.Position = v, false)).Show();
+            else
+                Origami.NumericField<float>(paper, id, input.Value, v => editing.Edit("Set Blend Threshold", () => input.Value = v, false))
+                    .Width(UnitValue.Stretch()).Height(Origami.Current.Metrics.RowHeight).Show();
+
+            Origami.Switch(paper, id + "_mirror", input.Flag, v => editing.Edit("Mirror Blend Sample", () => input.Flag = v, false))
+                .Show();
+        }
     }
 
     public override void BuildCard(AnimationNodeCard card, GraphNodeRecord record)
