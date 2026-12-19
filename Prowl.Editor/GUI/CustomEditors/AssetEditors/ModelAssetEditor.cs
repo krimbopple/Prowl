@@ -31,6 +31,7 @@ public class ModelAssetEditor : ImportSettingsEditor
     private sealed class ViewState
     {
         public string Tab = ModelTab;
+        public float PreviewSize = 184f;
     }
 
     private static readonly Dictionary<Guid, ViewState> s_views = [];
@@ -116,7 +117,7 @@ public class ModelAssetEditor : ImportSettingsEditor
         {
             foreach ((EditorSlotAttribute _, ModelImportTab tab) in ExtensionTabs())
                 tab.BeforePreview(paper, context);
-            DrawPreview(paper, id, m, preview);
+            DrawPreview(paper, id, m, preview, view);
             DrawStats(paper, id, m, font, stats);
         }
 
@@ -146,16 +147,25 @@ public class ModelAssetEditor : ImportSettingsEditor
 
     // ---- preview ------------------------------------------------------------------------------
 
-    private static void DrawPreview(Paper paper, string id, OrigamiMetrics m, PreviewRenderer preview)
+    private static void DrawPreview(Paper paper, string id, OrigamiMetrics m, PreviewRenderer preview, ViewState view)
     {
-        using (paper.Box($"{id}_previewCard").Height(200)
+        float side = Math.Clamp(view.PreviewSize, 96f, 512f);
+
+        using (paper.Box($"{id}_previewCard").Height(side + 18)
             .Margin(m.PaddingLarge, m.PaddingLarge, m.PaddingLarge, m.Spacing)
             .Rounded(m.ContainerRounding).Clip()
             .BackgroundColor(EditorTheme.Neutral300)
             .BorderColor(EditorTheme.BorderSoft).BorderWidth(1)
             .JustifyContent(LayoutJustification.Center).AlignItems(LayoutAlignment.Center).Enter())
         {
-            preview.DrawPreview(paper, $"{id}_preview", 184, 184);
+            preview.DrawPreview(paper, $"{id}_preview", side, side);
+
+            ElementBuilder grip = paper.Box($"{id}_previewGrip").PositionType(PositionType.SelfDirected)
+                .AnchorLeft(0).AnchorBottom(0).Width(UnitValue.Percentage(100)).Height(8)
+                .Cursor(PaperCursor.ResizeVertical).CursorDragging(PaperCursor.ResizeVertical)
+                .StopDragPropagation();
+            grip.OnDragging(e => view.PreviewSize = Math.Clamp(view.PreviewSize + e.Delta.Y, 96f, 512f));
+            using (grip.Enter()) { }
         }
     }
 
